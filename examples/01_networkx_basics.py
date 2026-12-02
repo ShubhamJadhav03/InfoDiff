@@ -3,11 +3,14 @@
 from pathlib import Path
 import sys
 
+import networkx as nx
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.graphs.network import build_information_flow_graph
 
-users = ["alice", "bob", "charlie", "diana", "erin", "frank"]
+
+users = ["alice", "bob", "charlie", "diana", "erin"]
 
 # Convention: (source, target) means source can pass information to target.
 edges = [
@@ -17,7 +20,6 @@ edges = [
     ("charlie", "diana"),
     ("diana", "erin"),
     ("bob", "erin"),
-    ("erin", "alice"),  
 ]
 
 graph = build_information_flow_graph(users, edges)
@@ -27,9 +29,7 @@ print("Number of users:", graph.number_of_nodes())
 print("Number of directed relationships:", graph.number_of_edges())
 
 print("\nOutgoing neighbours of alice:", list(graph.successors("alice")))
-print("\nIncoming neighbours of alice:", list(graph.predecessors("alice")))
 print("Incoming neighbours of diana:", list(graph.predecessors("diana")))
-print("\nOutgoing neighbours of bob:", list(graph.successors("bob")))
 
 print("\nPer-user degree counts:")
 for user in graph.nodes:
@@ -50,5 +50,5 @@ print("\nAlice metadata:", graph.nodes["alice"])
 print("Alice -> Bob edge metadata:", graph.edges["alice", "bob"])
 
 # Reachability: can information travel from alice to erin along directed edges?
-print("\nIs there a directed path alice -> erin?", __import__("networkx").has_path(graph, "alice", "erin"))
-print("Users reachable from alice:", __import__("networkx").descendants(graph, "alice"))
+print("\nIs there a directed path alice -> erin?", nx.has_path(graph, "alice", "erin"))
+print("Users reachable from alice:", nx.descendants(graph, "alice"))
