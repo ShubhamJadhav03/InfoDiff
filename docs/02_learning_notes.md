@@ -106,3 +106,29 @@ The example creates five users and six directed relationships, prints incoming/o
 ## Key takeaway
 
 For InfoDiff, the central NetworkX workflow is: create a `DiGraph`, add the known users, add directed information-flow edges, attach optional metadata, and query neighbours/degrees/reachability. We have not implemented a diffusion model yet; this milestone only builds the graph representation those models will consume.
+
+## NetworkX: Synthetic Network Generation
+
+### Concepts learned
+- Generating random directed graphs.
+- Understanding n, p, directed and seed parameters.
+- Inspecting nodes, edges and graph density.
+- Calculating in-degree and out-degree.
+- Finding isolated nodes.
+- Computing in-degree and out-degree centrality.
+
+### Functions explored
+- nx.erdos_renyi_graph()
+- G.number_of_nodes()
+- G.number_of_edges()
+- nx.density()
+- G.in_degree()
+- G.out_degree()
+- nx.isolates()
+- nx.in_degree_centrality()
+- nx.out_degree_centrality()
+
+### Application to InfoDiff
+Synthetic networks allow us to test graph construction,
+network analysis and diffusion algorithms before using
+real-world social network datasets.
