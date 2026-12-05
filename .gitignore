@@ -1,0 +1,8 @@
+# Keep source datasets and derived outputs outside version control.
+data/raw/
+data/interim/
+data/processed/
+
+__pycache__/
+.pytest_cache/
+*.py[cod]

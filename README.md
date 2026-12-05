@@ -1,69 +1,119 @@
 # InfoDiff — Information Diffusion Prediction Engine
 
-An end-to-end Data Science and AI/ML project focused on understanding, modelling and predicting information propagation across social networks.
+InfoDiff is a research and learning project for inspecting information propagation in
+social networks. The repository currently contains graph fundamentals and the initial
+real-data ingestion, validation, and exploratory data analysis (EDA) utilities. It does
+not yet train or evaluate a prediction model.
 
-## Overview
+## Development status
 
-Information spreads rapidly through interconnected social networks. Understanding how information propagates, which users are likely to share it next, and how large a cascade may become is an interesting problem in graph machine learning and temporal modelling.
+- **Phase 1 — Graph fundamentals: completed.** Manual directed graph construction,
+  synthetic Erdos-Renyi and Barabasi-Albert generation, topology conversion, out-degree
+  ranking, and directed graph diagnostics are implemented and tested.
+- **Phase 2 — Real data and EDA: in progress.** A streaming parser and validation/EDA
+  helpers are integrated for the DeepHawkes-style Sina Weibo cascade format. Data
+  provenance and timestamp semantics still need confirmation.
+- Diffusion models, feature engineering, model training/evaluation, and an application
+  are future work.
 
-InfoDiff aims to build a prediction engine that analyses social network interaction data and predicts future information diffusion patterns.
+## Setup
 
-## Objectives
+Use Python 3.10 or later. From the repository root:
 
-- Construct and analyse social network graphs.
-- Implement Independent Cascade (IC) and Linear Threshold (LT) models.
-- Model temporal information propagation using Hawkes Processes.
-- Explore Graph Neural Networks for diffusion prediction.
-- Predict future cascade sizes.
-- Predict potential next adopters.
-- Compare classical diffusion models against deep learning approaches.
-- Develop an interactive information propagation dashboard.
+```bash
+python -m pip install -r requirements.txt
+python -m pytest -q
+```
 
-## Technology Stack
+The graph-only examples can be run with:
 
-- Python
-- NumPy and Pandas
-- NetworkX
-- PyTorch
-- PyTorch Geometric
-- Scikit-learn
-- FastAPI
-- React
-- D3.js
-- PostgreSQL
-- Docker
-- MLflow
+```bash
+python -m examples.01_networkx_basics
+python -m examples.02_synthetic_networks
+```
 
-## Project Workflow
+## Data layout and handling
 
-1. Graph theory fundamentals
-2. Synthetic social network generation
-3. Public dataset acquisition
-4. Data cleaning and exploratory data analysis
-5. Feature engineering and graph construction
-6. Classical diffusion modelling
-7. Temporal modelling
-8. Graph neural network development
-9. Model evaluation and benchmarking
-10. Application development and deployment
+Place the locally obtained Weibo file at `data/raw/weibo/dataset.txt`:
 
-## Data Strategy
+```text
+data/
+├── raw/
+│   └── weibo/
+│       └── dataset.txt
+├── interim/
+└── processed/
+```
 
-The project will use synthetic networks for initial algorithm validation and publicly available historical social network datasets for model development and evaluation.
+The `raw`, `interim`, and `processed` directories are excluded by `.gitignore`. Raw
+datasets, derived data, and the original downloaded archive must not be committed. The
+data file is not included in this repository; acquire it separately and review its
+distribution terms before use.
 
-Live data integration is planned as a future extension.
+### Selected working dataset
 
-## Evaluation
+The primary working dataset is the Sina Weibo cascade data associated with the
+[DeepHawkes repository](https://github.com/CaoQi92/DeepHawkes). Its documented five-field
+record consists of message ID, root user ID, publication-time text, declared count, and
+whitespace-separated propagation paths. Previous inspection notes for the uploaded
+archive report 119,313 Weibo records and no five-column, integer-count, or declared
+count/path-entry mismatches. The raw dataset is not currently present in this checkout,
+so those real-data checks have **not** been rerun as part of this integration.
 
-- MSLE, MAE and RMSE for cascade-size prediction.
-- Hits@K and MAP@K for next-user prediction.
-- Chronological train/validation/test splitting.
-- Comparison against established baseline models.
+Treat provenance and license/usage terms as requiring confirmation against the exact
+source release. The source repository describes research-use restrictions; do not
+redistribute the dataset or use it commercially without confirming permission. The
+associated work is Cao et al., *DeepHawkes: Bridging the Gap between Prediction and
+Understanding of Information Cascades* (CIKM 2017); verify and cite the source paper and
+dataset terms for any research use.
 
-## Development Status
+### Parser and interpretation notes
 
-Currently in the initial learning and graph fundamentals stage.
+- Publication timestamps are retained as `publish_time_raw`; no epoch, timezone, or
+  timestamp-unit conversion is assumed.
+- Retweet time is retained verbatim as `retweet_time_raw`. Its unit and reference point
+  are unverified, so do not calculate elapsed times from it yet.
+- `path_entry_count` counts every whitespace-separated path entry. The declared count is
+  checked against this count, including root-only markers.
+- `root_marker_count` is separate from emitted retweet events. Root-only markers do not
+  produce events.
+- Repeated endpoint user IDs are preserved; they are not automatically deduplicated or
+  rejected.
+- An event's preceding user is recorded only when the source path explicitly supplies
+  that ordered sequence. These are observed path relationships, not a reconstructed
+  follower graph.
+- Malformed records raise a line-numbered error instead of being silently skipped.
+
+See [docs/04_dataset_documentation.md](docs/04_dataset_documentation.md) for the working
+schema, limitations, and outstanding checks.
+
+## Phase 2 commands
+
+Run a low-memory raw-file structure and path scan:
+
+```bash
+python -m examples.scan_weibo_structure data/raw/weibo/dataset.txt
+```
+
+Inspect parsed cascades and EDA summaries (start with a bounded sample):
+
+```bash
+python -m examples.inspect_weibo data/raw/weibo/dataset.txt --limit 100
+python -m examples.inspect_weibo data/raw/weibo/dataset.txt
+```
+
+Run only the Phase 2 tests:
+
+```bash
+python -m pytest tests/test_weibo_loader.py -q
+```
+
+The EDA tables are convenience summaries, not a frozen model-ready schema. No model has
+been trained or evaluated.
 
 ## Documentation
 
-Detailed learning notes, mathematical foundations, dataset information, experiments and implementation decisions will be maintained in the `docs/` directory.
+Phase 1 notes are in `docs/02_learning_notes.md` and
+`docs/03_networkx_synthetic_networks.md`. Phase 2 dataset documentation and prior
+real-archive inspection notes are in `docs/04_dataset_documentation.md` and
+`docs/REAL_DATA_INSPECTION.md`.
